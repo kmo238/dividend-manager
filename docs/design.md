@@ -71,7 +71,7 @@ edinet     EDINET APIクライアント、XBRL-CSV解析
 
 holdings とほぼ同形（shares なし）。
 
-### 配当情報（各テーブルに埋め込み、または別テーブル化）
+### 配当情報（実績は別テーブル、予想は埋め込み）
 
 予想： forecast_dps, interim_dps, final_dps, next_record_date, ex_date,
 interim_payment_date/estimate, final_payment_date/estimate, source_url, researched_at
@@ -120,3 +120,11 @@ actual_fiscal_end, actual_pay_months, actual_doc_url, actual_note
 - デモ公開する場合は GitHub Pages（静的、サンプルデータ、株価なし）
 - EDINET APIキーは環境変数で渡し、リポジトリに含めない
 - 実保有データは `seed.local.json`（Git管理外）に分離
+
+## 10. 決定ログ
+
+| 日付 | 決定 | 理由 |
+|---|---|---|
+| 2026-12-09 | Spring Boot 4.2.0で開始| 3.5系のOSSサポートが2026-06-30で終了したため |
+| 2026-12-09 | DBはH2で開始| 小さく始めてPostgreSQLへ移行を検討 |
+| 2026-12-09 | 配当実績は別テーブル、予想は埋め込み | 実績は決算期ごとに履歴が増えるため。予想は最新1件で足りる |

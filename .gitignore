@@ -1,0 +1,32 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Gradle / Kotlin
+.gradle/
+build/
+
+# Node / Vite
+node_modules/
+dist/
+.npmrc
+
+# Runtime data (H2 file DB)
+data/
+*.mv.db
+*.trace.db
+
+# Secrets / local config
+.env
+.env.local
+application-local.yml
+seed.local.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
