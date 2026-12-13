@@ -1,0 +1,12 @@
+### 登録
+POST http://localhost:8080/api/holdings
+Content-Type: application/json
+
+{
+  "code": "8058",
+  "name": "三菱商事",
+  "shares": 58
+}
+
+### 一覧
+GET http://localhost:8080/api/holdings
