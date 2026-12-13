@@ -8,5 +8,45 @@ Content-Type: application/json
   "shares": 58
 }
 
+### 登録その２
+POST http://localhost:8080/api/holdings
+Content-Type: application/json
+
+{
+  "code": "2914",
+  "name": "日本たばこ産業株式会社",
+  "shares": 100
+}
+
 ### 一覧
 GET http://localhost:8080/api/holdings
+
+### 更新（sharesだけ変える。codeはそのまま）
+PUT http://localhost:8080/api/holdings/1
+Content-Type: application/json
+
+{
+  "code": "8058",
+  "name": "三菱商事",
+  "shares": 60
+}
+
+### 存在しないidへの更新 → 404のはず
+PUT http://localhost:8080/api/holdings/9999
+Content-Type: application/json
+
+{
+  "code": "8058",
+  "name": "三菱商事",
+  "shares": 60
+}
+
+### id違いで同じcodeへの更新 → 409想定
+PUT http://localhost:8080/api/holdings/1
+Content-Type: application/json
+
+{
+  "code": "2914",
+  "name": "三菱商事",
+  "shares": 60
+}
