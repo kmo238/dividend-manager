@@ -21,13 +21,17 @@ class HoldingController(private val holdingRepository: HoldingRepository) {
 
     @PostMapping
     fun create(@Valid @RequestBody request: HoldingCreateRequest) : ResponseEntity<HoldingResponse> {
+
+        if(holdingRepository.existsByCode(request.code)){
+            return ResponseEntity.status(HttpStatus.CONFLICT).build()
+        }
         val holding = Holding().apply {
             code = request.code
             name = request.name
             shares = request.shares
         }
         val saved = holdingRepository.save(holding)
-        val responseBody = HoldingResponse(saved.id, saved.code, saved.name, saved.shares)
-        return ResponseEntity.status(HttpStatus.CREATED).body(responseBody)
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(HoldingResponse(saved.id, saved.code, saved.name, saved.shares))
     }
 }
