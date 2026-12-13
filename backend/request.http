@@ -50,3 +50,9 @@ Content-Type: application/json
   "name": "三菱商事",
   "shares": 60
 }
+
+### delete → 204のはず
+DELETE http://localhost:8080/api/holdings/3
+
+### 存在しないidをdelete → 404のはず
+DELETE http://localhost:8080/api/holdings/3

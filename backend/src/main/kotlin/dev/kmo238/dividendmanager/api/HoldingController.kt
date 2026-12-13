@@ -5,6 +5,8 @@ import dev.kmo238.dividendmanager.repository.HoldingRepository
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.http.ResponseEntity.*
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -25,7 +27,7 @@ class HoldingController(private val holdingRepository: HoldingRepository) {
     fun create(@Valid @RequestBody request: HoldingCreateRequest): ResponseEntity<HoldingResponse> {
 
         if (holdingRepository.existsByCode(request.code)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build()
+            return status(HttpStatus.CONFLICT).build()
         }
         val holding = Holding().apply {
             code = request.code
@@ -33,7 +35,7 @@ class HoldingController(private val holdingRepository: HoldingRepository) {
             shares = request.shares
         }
         val saved = holdingRepository.save(holding)
-        return ResponseEntity.status(HttpStatus.CREATED)
+        return status(HttpStatus.CREATED)
             .body(HoldingResponse(saved.id, saved.code, saved.name, saved.shares))
     }
 
@@ -43,16 +45,25 @@ class HoldingController(private val holdingRepository: HoldingRepository) {
         @Valid @RequestBody request: HoldingUpdateRequest
     ): ResponseEntity<HoldingResponse> {
         val holding: Holding = holdingRepository.findById(id)
-            .orElse(null) ?: return ResponseEntity.notFound().build()
+            .orElse(null) ?: return notFound().build()
         if (holdingRepository.existsByCodeAndIdNot(request.code, id)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build()
+            return status(HttpStatus.CONFLICT).build()
         }
         holding.code = request.code
         holding.name = request.name
         holding.shares = request.shares
         val saved = holdingRepository.save(holding)
-        return ResponseEntity.ok(
+        return ok(
             HoldingResponse(saved.id, saved.code, saved.name, saved.shares)
         )
+    }
+
+    @DeleteMapping("/{id}")
+    fun delete(@PathVariable id: Long): ResponseEntity<Void> {
+        if (!holdingRepository.existsById(id)){
+            return notFound().build()
+        }
+        holdingRepository.deleteById(id)
+        return noContent().build()
     }
 }
