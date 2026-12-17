@@ -4,10 +4,6 @@ import dev.kmo238.dividendmanager.domain.Holding
 import dev.kmo238.dividendmanager.service.HoldingService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
-import org.springframework.http.ResponseEntity.status
-import org.springframework.http.ResponseEntity.ok
-import org.springframework.http.ResponseEntity.noContent
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -15,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -29,27 +26,20 @@ class HoldingController(private val holdingService: HoldingService) {
     fun get(@PathVariable id: Long): HoldingResponse = holdingService.get(id).toResponse()
 
     @PostMapping
-    fun create(@Valid @RequestBody request: HoldingCreateRequest): ResponseEntity<HoldingResponse> {
-        val saved = holdingService.create(request.code, request.name, request.shares)
-        return status(HttpStatus.CREATED)
-            .body(saved.toResponse())
-    }
+    @ResponseStatus(HttpStatus.CREATED)
+    fun create(@Valid @RequestBody request: HoldingCreateRequest): HoldingResponse =
+        holdingService.create(request.code, request.name, request.shares).toResponse()
 
     @PutMapping("/{id}")
     fun update(
         @PathVariable id: Long,
         @Valid @RequestBody request: HoldingUpdateRequest
-    ): ResponseEntity<HoldingResponse> {
-        val saved = holdingService.update(id, request.code, request.name, request.shares)
-        return ok(
-            saved.toResponse()
-        )
-    }
+    ): HoldingResponse = holdingService.update(id, request.code, request.name, request.shares).toResponse()
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: Long): ResponseEntity<Void> {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun delete(@PathVariable id: Long) {
         holdingService.delete(id)
-        return noContent().build()
     }
 
     private fun Holding.toResponse(): HoldingResponse =
