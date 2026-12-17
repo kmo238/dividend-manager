@@ -25,6 +25,9 @@ class HoldingController(private val holdingService: HoldingService) {
         it.toResponse()
     }
 
+    @GetMapping("/{id}")
+    fun get(@PathVariable id: Long): HoldingResponse = holdingService.get(id).toResponse()
+
     @PostMapping
     fun create(@Valid @RequestBody request: HoldingCreateRequest): ResponseEntity<HoldingResponse> {
         val saved = holdingService.create(request.code, request.name, request.shares)

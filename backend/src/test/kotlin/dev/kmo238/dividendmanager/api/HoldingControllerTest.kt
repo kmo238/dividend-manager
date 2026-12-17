@@ -4,6 +4,7 @@ import dev.kmo238.dividendmanager.domain.Holding
 import dev.kmo238.dividendmanager.repository.HoldingRepository
 import org.hamcrest.Matchers.containsInAnyOrder
 import org.hamcrest.Matchers.contains
+import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.springframework.http.MediaType
@@ -142,8 +143,8 @@ class HoldingControllerTest @Autowired constructor(
 
     @Test
     @DisplayName("銘柄情報を更新すると200が返る")
-    fun updateHoldingReturns200(){
-        val saved = holdingRepository.save(Holding().apply { code="1234";name="銘柄１";shares=123 })
+    fun updateHoldingReturns200() {
+        val saved = holdingRepository.save(Holding().apply { code = "1234"; name = "銘柄１"; shares = 123 })
         mockMvc.perform(
             put("/api/holdings/${saved.id}")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -157,13 +158,13 @@ class HoldingControllerTest @Autowired constructor(
                         """.trimIndent()
                 )
         ).andExpect(status().isOk)
-        .andExpect(jsonPath("$.name").value("銘柄更新"))
-        .andExpect(jsonPath("$.shares").value(333))
+            .andExpect(jsonPath("$.name").value("銘柄更新"))
+            .andExpect(jsonPath("$.shares").value(333))
     }
 
     @Test
     @DisplayName("存在しないidを指定すると404が返る")
-    fun updateHoldingWithNonexistentIdReturns404(){
+    fun updateHoldingWithNonexistentIdReturns404() {
         mockMvc.perform(
             put("/api/holdings/100")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -181,9 +182,9 @@ class HoldingControllerTest @Autowired constructor(
 
     @Test
     @DisplayName("ほかの銘柄で使用中のコードへ更新すると409が返る")
-    fun updateHoldingToExistingCodeReturns409(){
-        val holding1 = holdingRepository.save(Holding().apply { code="1234";name="銘柄１";shares=123 })
-        val holding2 = holdingRepository.save(Holding().apply { code="5678";name="銘柄２";shares=654 })
+    fun updateHoldingToExistingCodeReturns409() {
+        val holding1 = holdingRepository.save(Holding().apply { code = "1234"; name = "銘柄１"; shares = 123 })
+        val holding2 = holdingRepository.save(Holding().apply { code = "5678"; name = "銘柄２"; shares = 654 })
         mockMvc.perform(
             put("/api/holdings/${holding1.id}")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -201,8 +202,8 @@ class HoldingControllerTest @Autowired constructor(
 
     @Test
     @DisplayName("銘柄を削除すると204が返る")
-    fun deleteHoldingReturns204(){
-        val saved = holdingRepository.save(Holding().apply { code="1234";name="銘柄１";shares=100 })
+    fun deleteHoldingReturns204() {
+        val saved = holdingRepository.save(Holding().apply { code = "1234"; name = "銘柄１"; shares = 100 })
         mockMvc.perform(
             delete("/api/holdings/${saved.id}")
         ).andExpect(status().isNoContent)
@@ -218,8 +219,8 @@ class HoldingControllerTest @Autowired constructor(
 
     @Test
     @DisplayName("削除済みの銘柄を再度削除すると404が返る")
-    fun deleteAlreadyDeletedHoldingReturns404(){
-        val saved = holdingRepository.save(Holding().apply { code="1234";name="銘柄１";shares=100 })
+    fun deleteAlreadyDeletedHoldingReturns404() {
+        val saved = holdingRepository.save(Holding().apply { code = "1234"; name = "銘柄１"; shares = 100 })
         mockMvc.perform(
             delete("/api/holdings/${saved.id}")
         ).andExpect(status().isNoContent)
@@ -228,5 +229,26 @@ class HoldingControllerTest @Autowired constructor(
         mockMvc.perform(
             delete("/api/holdings/${saved.id}")
         ).andExpect(status().isNotFound)
+    }
+
+    @Test
+    @DisplayName("idを指定すると保有銘柄が返る")
+    fun getHoldingByIdReturnsHolding() {
+        val saved = holdingRepository.save(Holding().apply { code = "1234"; name = "銘柄１"; shares = 100 })
+        mockMvc.perform(
+            get("/api/holdings/${saved.id}")
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.code").value(saved.code))
+            .andExpect(jsonPath("$.name").value(saved.name))
+            .andExpect(jsonPath("$.shares").value(saved.shares))
+    }
+
+    @Test
+    @DisplayName("存在しないidを指定すると404が返る")
+    fun getHoldingWithNonexistentIdReturns404() {
+        mockMvc.perform(
+            get("/api/holdings/100")
+        ).andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.message",containsString("id=100")))
     }
 }
